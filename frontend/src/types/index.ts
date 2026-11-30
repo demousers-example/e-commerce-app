@@ -1,0 +1,41 @@
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+
+export const ORDER_STATUSES: readonly OrderStatus[] = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+
+export interface Order {
+  id: number;
+  customerId: number;
+  customerName: string;
+  status: OrderStatus;
+  total: number;
+  itemCount: number;
+  createdAt: string;
+}
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  country: string;
+  createdAt: string;
+}
+
+export type OrderSortField = 'id' | 'customerName' | 'status' | 'total' | 'itemCount' | 'createdAt';
+export type SortDirection = 'asc' | 'desc';
+
+export interface OrderListParams {
+  page: number;
+  pageSize: number;
+  sortBy: OrderSortField;
+  sortDir: SortDirection;
+  status?: OrderStatus;
+  search?: string;
+}
+
+export interface PagedResponse<T> {
+  data: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
