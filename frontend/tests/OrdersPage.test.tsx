@@ -34,7 +34,7 @@ describe('OrdersPage', () => {
     render(<OrdersPage />);
     expect(await screen.findByText('Ava Smith')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toContain('/orders?');
-    expect(fetchMock.mock.calls.every(([u]) => !/\/orders\/\d/.test(u))).toBe(true);
+    expect(fetchMock.mock.calls.every(([u]) => !/\/orders\/\d/.test(u))).toBe(true); // no detail call until selected
   });
 
   it('requests the next page', async () => {
@@ -59,5 +59,79 @@ describe('OrdersPage', () => {
     await screen.findByText('Ava Smith');
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'delivered');
     await waitFor(() => expect(fetchMock.mock.calls.at(-1)![0]).toContain('status=delivered'));
+  });
+
+  describe('details panel', () => {
+    const detail = { ...makeOrder(1, 'Ava Smith'), customerEmail: 'ava@example.com' };
+
+    function mockWithDetail(detailImpl?: (url: string) => Promise<unknown>) {
+      const fn = vi.fn().mockImplementation(async (url: string) => {
+        if (/\/orders\/\d/.test(url)) {
+          if (detailImpl) return detailImpl(url);
+          return { ok: true, json: async () => detail };
+        }
+        return { ok: true, json: async () => ({ data: [makeOrder(1, 'Ava Smith')], page: 1, pageSize: 10, total: 25, totalPages: 3 }) };
+      });
+      vi.stubGlobal('fetch', fn);
+      return fn;
+    }
+    const listCalls = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.filter(([u]) => !/\/orders\/\d/.test(u)).length;
+
+    it('shows details on click without reloading the list', async () => {
+      const fn = mockWithDetail();
+      render(<OrdersPage />);
+      await userEvent.click(await screen.findByText('Ava Smith'));
+      expect(await screen.findByText('ava@example.com')).toBeInTheDocument();
+      expect(fn.mock.calls.some(([u]) => /\/orders\/1$/.test(u))).toBe(true);
+      expect(listCalls(fn)).toBe(1);
+      expect(screen.getByRole('row', { selected: true })).toBeInTheDocument();
+    });
+
+    it('selects with keyboard and closes with Esc', async () => {
+      mockWithDetail();
+      render(<OrdersPage />);
+      await screen.findByText('Ava Smith');
+      screen.getByText('Ava Smith').closest('tr')!.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(await screen.findByText('ava@example.com')).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByLabelText('Order details')).not.toBeInTheDocument();
+    });
+
+    it('closes with the Close button', async () => {
+      mockWithDetail();
+      render(<OrdersPage />);
+      await userEvent.click(await screen.findByText('Ava Smith'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
+      expect(screen.queryByLabelText('Order details')).not.toBeInTheDocument();
+    });
+
+    it('shows loading state', async () => {
+      mockWithDetail(() => new Promise(() => {}));
+      render(<OrdersPage />);
+      await userEvent.click(await screen.findByText('Ava Smith'));
+      expect(screen.getByText('Loading order details…')).toBeInTheDocument();
+    });
+
+    it('shows error and retries', async () => {
+      let n = 0;
+      mockWithDetail(async () =>
+        n++ === 0 ? { ok: false, status: 404, statusText: 'Not Found', json: async () => ({ error: 'Order 1 not found' }) } : { ok: true, json: async () => detail },
+      );
+      render(<OrdersPage />);
+      await userEvent.click(await screen.findByText('Ava Smith'));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      expect(await screen.findByText('ava@example.com')).toBeInTheDocument();
+    });
+
+    it('keeps the panel open when paging', async () => {
+      mockWithDetail();
+      render(<OrdersPage />);
+      await userEvent.click(await screen.findByText('Ava Smith'));
+      await screen.findByText('ava@example.com');
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+      expect(screen.getByLabelText('Order details')).toBeInTheDocument();
+    });
   });
 });

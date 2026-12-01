@@ -20,9 +20,11 @@ interface OrdersTableProps {
   sortBy: OrderListParams['sortBy'];
   sortDir: OrderListParams['sortDir'];
   onSort: (field: OrderSortField) => void;
+  selectedId?: number;
+  onSelect?: (id: number) => void;
 }
 
-export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProps) {
+export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSelect }: OrdersTableProps) {
   return (
     <table className="grid">
       <thead>
@@ -44,7 +46,19 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProp
           </tr>
         ) : (
           orders.map((order) => (
-            <tr key={order.id}>
+            <tr
+              key={order.id}
+              tabIndex={0}
+              className={order.id === selectedId ? 'selected' : undefined}
+              aria-selected={order.id === selectedId}
+              onClick={() => onSelect?.(order.id)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onSelect?.(order.id);
+                }
+              }}
+            >
               <td>#{order.id}</td>
               <td>{order.customerName}</td>
               <td>

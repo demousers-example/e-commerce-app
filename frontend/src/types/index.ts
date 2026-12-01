@@ -12,6 +12,8 @@ export interface Order {
   createdAt: string;
 }
 
+export type OrderDetails = Order & { customerEmail: string };
+
 export interface Customer {
   id: number;
   name: string;
