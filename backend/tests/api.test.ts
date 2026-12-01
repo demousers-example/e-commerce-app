@@ -55,6 +55,7 @@ describe('GET /orders/:id', () => {
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(1);
     expect(res.body.customerName).toBeTypeOf('string');
+    expect(res.body.customerEmail).toContain('@');
   });
 
   it('returns 404 for unknown order', async () => {
