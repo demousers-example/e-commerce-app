@@ -12,6 +12,10 @@ export interface Order {
   createdAt: string;
 }
 
+export interface OrderDetail extends Order {
+  customerEmail: string;
+}
+
 export interface Customer {
   id: number;
   name: string;
