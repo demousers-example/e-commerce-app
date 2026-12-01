@@ -1,5 +1,5 @@
 import type { Db } from '../db/connection';
-import type { Order, OrderQuery, OrderSortField } from '../types';
+import type { Order, OrderDetail, OrderQuery, OrderSortField } from '../types';
 
 // Whitelist: sort fields are interpolated into SQL, so never accept raw input.
 const SORT_COLUMNS: Record<OrderSortField, string> = {
@@ -44,7 +44,9 @@ export class OrderRepository {
     return { rows, total };
   }
 
-  findById(id: number): Order | undefined {
-    return this.db.prepare(`${SELECT} WHERE o.id = ?`).get(id) as Order | undefined;
+  findById(id: number): OrderDetail | undefined {
+    return this.db
+      .prepare(`${SELECT.replace('c.name AS customerName,', 'c.name AS customerName, c.email AS customerEmail,')} WHERE o.id = ?`)
+      .get(id) as OrderDetail | undefined;
   }
 }

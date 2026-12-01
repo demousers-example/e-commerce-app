@@ -17,3 +17,11 @@ main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
 .card { background: #fff; padding: 1rem 1.5rem; border-radius: 8px; border: 1px solid #e5e7eb; }
 .metric { font-size: 2rem; margin: 0; }
 [role='alert'] { color: #b91c1c; }
+
+.orders-layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
+.grid tbody tr[tabindex] { cursor: pointer; }
+.grid tbody tr.selected { background: #e0e7ff; }
+.order-panel { background: #fff; border: 1px solid #e5e7eb; padding: 1rem; }
+.order-panel-header { display: flex; justify-content: space-between; align-items: center; }
+.order-panel dt { font-weight: 600; margin-top: 0.5rem; }
+.order-panel dd { margin: 0; }
