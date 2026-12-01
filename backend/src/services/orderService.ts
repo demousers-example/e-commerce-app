@@ -4,6 +4,7 @@ import {
   ORDER_SORT_FIELDS,
   ORDER_STATUSES,
   type Order,
+  type OrderDetail,
   type OrderQuery,
   type OrderSortField,
   type OrderStatus,
@@ -55,7 +56,7 @@ export class OrderService {
     };
   }
 
-  getById(rawId: string): Order {
+  getById(rawId: string): OrderDetail {
     const id = Number(rawId);
     if (!Number.isInteger(id) || id < 1) throw new HttpError(400, 'Order id must be a positive integer');
     const order = this.orders.findById(id);

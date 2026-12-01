@@ -20,9 +20,11 @@ interface OrdersTableProps {
   sortBy: OrderListParams['sortBy'];
   sortDir: OrderListParams['sortDir'];
   onSort: (field: OrderSortField) => void;
+  selectedId?: number;
+  onSelect: (id: number) => void;
 }
 
-export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProps) {
+export function OrdersTable({ orders, sortBy, sortDir, onSort, selectedId, onSelect }: OrdersTableProps) {
   return (
     <table className="grid">
       <thead>
@@ -35,16 +37,17 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProp
               </button>
             </th>
           ))}
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         {orders.length === 0 ? (
           <tr>
-            <td colSpan={COLUMNS.length}>No orders match your filters.</td>
+            <td colSpan={COLUMNS.length + 1}>No orders match your filters.</td>
           </tr>
         ) : (
           orders.map((order) => (
-            <tr key={order.id}>
+            <tr key={order.id} className={order.id === selectedId ? 'selected' : undefined}>
               <td>#{order.id}</td>
               <td>{order.customerName}</td>
               <td>
@@ -53,6 +56,11 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProp
               <td>{order.itemCount}</td>
               <td>{formatCurrency(order.total)}</td>
               <td>{formatDate(order.createdAt)}</td>
+              <td>
+                <button aria-pressed={order.id === selectedId} aria-label={`View order ${order.id}`} onClick={() => onSelect(order.id)}>
+                  View
+                </button>
+              </td>
             </tr>
           ))
         )}
