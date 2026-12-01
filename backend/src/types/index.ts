@@ -26,6 +26,8 @@ export interface Order {
   createdAt: string;
 }
 
+export type OrderDetails = Order & { customerEmail: string };
+
 export const ORDER_SORT_FIELDS = ['id', 'customerName', 'status', 'total', 'itemCount', 'createdAt'] as const;
 export type OrderSortField = (typeof ORDER_SORT_FIELDS)[number];
 export type SortDirection = 'asc' | 'desc';

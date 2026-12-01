@@ -17,3 +17,12 @@ main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
 .card { background: #fff; padding: 1rem 1.5rem; border-radius: 8px; border: 1px solid #e5e7eb; }
 .metric { font-size: 2rem; margin: 0; }
 [role='alert'] { color: #b91c1c; }
+.orders-layout { display: flex; gap: 1rem; align-items: flex-start; }
+.orders-main { flex: 1; min-width: 0; }
+.grid tbody tr { cursor: pointer; }
+.grid tbody tr.selected { background: #eff6ff; }
+.details { width: 300px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; }
+.details-header { display: flex; justify-content: space-between; align-items: center; }
+.details-header h2 { margin: 0; font-size: 1.1rem; }
+.details dt { font-size: 0.8rem; color: #6b7280; margin-top: 0.75rem; }
+.details dd { margin: 0; }
