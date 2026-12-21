@@ -1,79 +1,67 @@
-# E-Commerce Admin — Design Document
+# E-Commerce Admin — Design System
 
-## 1. Overview
-
-**E-Commerce Admin** is a full-stack web application for managing an e-commerce store's orders and customers, along with an overview dashboard. It is organized as an npm workspaces monorepo with a React/Vite frontend and an Express/SQLite backend.
+This document defines the visual design tokens, color palette, typography, layout, and component styles used in the application (sourced from `frontend/src/styles.css`).
 
 ---
 
-## 2. Architecture
+## 1. Color Palette
 
-### Monorepo Structure
+### Surfaces & Backgrounds
 
-```
-e-commerce-app/
-├── backend/          # Express + TypeScript + SQLite (better-sqlite3) API
-├── frontend/         # React + TypeScript + Vite SPA
-├── package.json      # npm workspaces root
-└── design.md         # This document
-```
+| Token / Usage | Hex | Description |
+|---|---|---|
+| Page Background | `#f9fafb` | Light gray canvas (`body`) |
+| Surface / Card / Table | `#ffffff` (`#fff`) | Crisp white for `.card` and `.grid` |
+| Header Background | `#111827` | Dark slate/charcoal top bar (`header`) |
 
-### Tech Stack
+### Text & Borders
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18, React Router v6, TypeScript, Vite |
-| Backend | Node.js, Express, TypeScript (`tsx` in dev) |
-| Database | SQLite via `better-sqlite3` |
-| Testing | Vitest, React Testing Library, Supertest |
+| Token / Usage | Hex | Description |
+|---|---|---|
+| Primary Text | `#1f2937` | Dark gray body text |
+| Header Text (Active) | `#ffffff` (`#fff`) | White active nav link & title |
+| Header Text (Inactive) | `#9ca3af` | Muted gray nav links |
+| Border / Divider | `#e5e7eb` | Subtle gray for table rows & card borders |
+| Error / Alert Text | `#b91c1c` | Crimson red (`[role='alert']`) |
 
----
+### Status Badge Colors
 
-## 3. Backend Design (`backend/`)
-
-### Layered Architecture
-
-The backend follows a standard layered pattern:
-
-- **`src/routes/`** — Express route definitions mapping HTTP endpoints to controllers.
-- **`src/controllers/`** — Request parsing, validation, and HTTP response formatting.
-- **`src/services/`** — Business logic and coordination between repositories.
-- **`src/repositories/`** — Data access layer executing SQLite queries via `better-sqlite3`.
-- **`src/db/`** — Database connection, schema initialization, and seed data.
-- **`src/middleware/`** — Error handling and request middleware.
-- **`src/types/`** — Shared TypeScript interfaces and DTOs.
-
-### API Endpoints
-
-- `GET /orders` — List orders (proxied via `/api/orders`).
-- `GET /orders/:id` — Get a single order by ID (proxied via `/api/orders/:id`).
-- `GET /customers` — List customers (proxied via `/api/customers`).
-
-*(All frontend `/api/*` requests are proxied by Vite to the backend server.)*
+| Status | Background Hex | Class |
+|---|---|---|
+| Default / Pending | `#e5e7eb` | `.badge` |
+| Delivered | `#d1fae5` | `.badge-delivered` |
+| Cancelled | `#fee2e2` | `.badge-cancelled` |
+| Shipped | `#dbeafe` | `.badge-shipped` |
+| Processing | `#fef3c7` | `.badge-processing` |
 
 ---
 
-## 4. Frontend Design (`frontend/`)
+## 2. Typography
 
-### Structure
-
-- **`src/pages/`** — Top-level route views (`DashboardPage`, `OrdersPage`, `CustomersPage`).
-- **`src/components/`** — Reusable UI components (sidebar navigation, tables, modals, forms, status badges).
-- **`src/api/`** — Typed HTTP client functions for communicating with the backend.
-- **`src/hooks/`** — Custom React hooks for data fetching and state management.
-- **`src/types/`** — Frontend TypeScript types.
-- **`src/utils/`** — Formatting and helper utilities.
-- **`src/styles.css`** — Application styling.
-
-### Navigation & Layout
-
-- **Left Sidebar**: Persistent navigation (`E-Commerce Admin`) with links to **Dashboard**, **Orders**, and **Customers**.
-- **Main Content Area**: Displays the active page header, action/filter bar (search, dropdown filters, "+ Add ..." CTA), and data table or summary cards.
+- **Font Family**: `system-ui, sans-serif`
+- **Metric / KPI Value (`.metric`)**: `2rem`, `margin: 0`
+- **Filter Labels (`.filters label`)**: `0.85rem`
+- **Status Badges (`.badge`)**: `0.8rem`
+- **Active Nav Link (`header a.active`)**: `font-weight: 600`
+- **Sortable Table Headers (`.sort`)**: `font-weight: 600`
 
 ---
 
-## 5. Testing Strategy
+## 3. Layout & Spacing
 
-- **Backend**: Integration tests using `vitest` and `supertest` against the Express app.
-- **Frontend**: Component and unit tests using `vitest`, `@testing-library/react`, and `jsdom`.
-- **Root script**: `npm test` runs tests across all workspaces (`npm test -ws`).
+- **Page Container (`main`)**: `max-width: 1100px`, `margin: 0 auto`, `padding: 1.5rem`
+- **Header (`header`)**: `display: flex`, `align-items: center`, `gap: 2rem`, `padding: 0.75rem 1.5rem`
+- **Header Nav (`header nav`)**: `display: flex`, `gap: 1rem`
+- **Filter Bar (`.filters`)**: `display: flex`, `gap: 1rem`, `margin-bottom: 1rem`
+- **Filter Label Stack (`.filters label`)**: `display: flex`, `flex-direction: column`, `gap: 0.25rem`
+- **KPI Cards Row (`.cards`)**: `display: flex`, `gap: 1rem`
+- **Pagination (`.pagination`)**: `display: flex`, `gap: 1rem`, `align-items: center`, `justify-content: flex-end`, `margin-top: 1rem`
+
+---
+
+## 4. Components
+
+- **Card (`.card`)**: `#fff` background, `1rem 1.5rem` padding, `8px` border radius, `1px solid #e5e7eb` border.
+- **Data Table (`.grid`)**: `100%` width, `border-collapse: collapse`, `#fff` background; cells (`th`, `td`) use `0.5rem 0.75rem` padding, `1px solid #e5e7eb` bottom border, `text-align: left`.
+- **Status Badge (`.badge`)**: `0.1rem 0.5rem` padding, `999px` pill border radius.
+- **Sortable Header Button (`.sort`)**: `all: unset`, `cursor: pointer`, `font-weight: 600`.
