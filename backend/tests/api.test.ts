@@ -40,6 +40,45 @@ describe('GET /orders', () => {
     expect(res.body.data.every((o: { customerName: string }) => /ava/i.test(o.customerName))).toBe(true);
   });
 
+  it('filters by min and max total', async () => {
+    const res = await request(app).get('/orders?minTotal=100&maxTotal=300&pageSize=100');
+    expect(res.body.total).toBeGreaterThan(0);
+    expect(res.body.data.every((o: { total: number }) => o.total >= 100 && o.total <= 300)).toBe(true);
+  });
+
+  it('filters by date range, inclusive of the whole To day', async () => {
+    const all = await request(app).get('/orders?pageSize=100&sortBy=createdAt&sortDir=asc');
+    const day = all.body.data[0].createdAt.slice(0, 10);
+    const res = await request(app).get(`/orders?createdFrom=${day}&createdTo=${day}&pageSize=100`);
+    expect(res.body.total).toBeGreaterThan(0);
+    expect(res.body.data.every((o: { createdAt: string }) => o.createdAt.startsWith(day))).toBe(true);
+  });
+
+  it('combines filters with status and search', async () => {
+    const res = await request(app).get('/orders?status=shipped&minTotal=50&createdFrom=2000-01-01&search=a&pageSize=100');
+    expect(res.status).toBe(200);
+    expect(
+      res.body.data.every(
+        (o: { status: string; total: number; customerName: string }) =>
+          o.status === 'shipped' && o.total >= 50 && /a/i.test(o.customerName),
+      ),
+    ).toBe(true);
+    const none = await request(app).get('/orders?minTotal=99999999');
+    expect(none.body).toMatchObject({ total: 0, totalPages: 1, data: [] });
+  });
+
+  it.each([
+    'createdFrom=nope',
+    'createdTo=2024-13-45',
+    'createdFrom=2024-02-02&createdTo=2024-02-01',
+    'minTotal=-1',
+    'maxTotal=abc',
+    'minTotal=10&maxTotal=5',
+  ])('rejects invalid filter %s', async (qs) => {
+    const res = await request(app).get(`/orders?${qs}`);
+    expect(res.status).toBe(400);
+  });
+
   it.each(['sortBy=password', 'sortDir=up', 'status=bogus', 'page=0', 'pageSize=1000'])(
     'rejects invalid query %s',
     async (qs) => {

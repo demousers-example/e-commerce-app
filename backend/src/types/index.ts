@@ -37,6 +37,10 @@ export interface OrderQuery {
   sortDir: SortDirection;
   status?: OrderStatus;
   search?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minTotal?: number;
+  maxTotal?: number;
 }
 
 export interface PagedResult<T> {

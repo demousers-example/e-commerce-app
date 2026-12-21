@@ -17,12 +17,13 @@ const COLUMNS: Column[] = [
 
 interface OrdersTableProps {
   orders: Order[];
+  filtered?: boolean;
   sortBy: OrderListParams['sortBy'];
   sortDir: OrderListParams['sortDir'];
   onSort: (field: OrderSortField) => void;
 }
 
-export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProps) {
+export function OrdersTable({ orders, filtered = false, sortBy, sortDir, onSort }: OrdersTableProps) {
   return (
     <table className="grid">
       <thead>
@@ -40,7 +41,7 @@ export function OrdersTable({ orders, sortBy, sortDir, onSort }: OrdersTableProp
       <tbody>
         {orders.length === 0 ? (
           <tr>
-            <td colSpan={COLUMNS.length}>No orders match your filters.</td>
+            <td colSpan={COLUMNS.length}>{filtered ? 'No orders match your filters.' : 'No orders yet.'}</td>
           </tr>
         ) : (
           orders.map((order) => (

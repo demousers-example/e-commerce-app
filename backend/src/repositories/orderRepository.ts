@@ -30,6 +30,22 @@ export class OrderRepository {
       where.push("(c.name LIKE ? ESCAPE '\\' OR CAST(o.id AS TEXT) = ?)");
       params.push(`%${query.search.replace(/[\\%_]/g, '\\$&')}%`, query.search);
     }
+    if (query.createdFrom) {
+      where.push('o.created_at >= ?');
+      params.push(query.createdFrom);
+    }
+    if (query.createdTo) {
+      where.push('o.created_at <= ?');
+      params.push(query.createdTo);
+    }
+    if (query.minTotal !== undefined) {
+      where.push('o.total >= ?');
+      params.push(query.minTotal);
+    }
+    if (query.maxTotal !== undefined) {
+      where.push('o.total <= ?');
+      params.push(query.maxTotal);
+    }
     const whereSql = where.length ? ` WHERE ${where.join(' AND ')}` : '';
     const dir = query.sortDir === 'desc' ? 'DESC' : 'ASC';
 
