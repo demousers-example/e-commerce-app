@@ -30,6 +30,10 @@ export interface OrderListParams {
   sortDir: SortDirection;
   status?: OrderStatus;
   search?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  minTotal?: number;
+  maxTotal?: number;
 }
 
 export interface PagedResponse<T> {
